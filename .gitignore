@@ -1,0 +1,95 @@
+
+# ==========================================
+# FLOWIQ - AI LIQUIDATION & SHORT-SQUEEZE DETECTOR
+# ==========================================
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+*.pem
+*.key
+
+# Private and generated backend data
+backend/backdata/
+backend/data/
+backend/build/
+backend/dist/
+
+# Python virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Build outputs
+dist/
+dist-ssr/
+build/
+*.egg-info/
+
+# Vite
+.vite/
+
+# Runtime logs
+logs/
+*.log
+
+# Generated market data
+*.parquet
+*.parquet.gzip
+*.feather
+*.arrow
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+*.old
+
+# Editor files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Windows
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# macOS
+.AppleDouble
+.LSOverride
+
+# Jupyter
+.ipynb_checkpoints/
