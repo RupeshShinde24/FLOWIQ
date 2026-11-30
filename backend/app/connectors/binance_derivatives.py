@@ -74,7 +74,20 @@ async def fetch_binance_derivatives_snapshot(
     """Fetch derivatives metrics from Delta India first, with Binance/CoinGlass fallback."""
 
     sym = symbol.upper()
-    delta_sym = "BTCUSD" if sym in ("BTCUSDT", "BTC-PERP", "BTC") else sym
+
+    # Map Binance USDⓈ-M symbols to Delta Exchange India instruments
+    delta_symbol_map = {
+        "BTCUSDT": "BTCUSD",
+        "ETHUSDT": "ETHUSD",
+        "SOLUSDT": "SOLUSD",
+        "XRPUSDT": "XRPUSD",
+        "BNBUSDT": "BNBUSD",
+        "DOGEUSDT": "DOGEUSD",
+        "AVAXUSDT": "AVAXUSD",
+        "SUIUSDT": "SUIUSD",
+    }
+
+    delta_sym = delta_symbol_map.get(sym, sym)
 
     # 1. Primary provider: Delta Exchange India
     delta_resp = await asyncio.to_thread(
@@ -186,9 +199,22 @@ async def fetch_binance_derivatives_snapshot(
         }
 
     # 3. CoinGlass fallback
+    coinglass_symbol_map = {
+        "BTCUSDT": "BTC",
+        "ETHUSDT": "ETH",
+        "SOLUSDT": "SOL",
+        "XRPUSDT": "XRP",
+        "BNBUSDT": "BNB",
+        "DOGEUSDT": "DOGE",
+        "AVAXUSDT": "AVAX",
+        "SUIUSDT": "SUI",
+    }
+
+    cg_symbol = coinglass_symbol_map.get(sym, sym.replace("USDT", ""))
+
     cg_oi = await asyncio.to_thread(
         _fetch_json_sync,
-        f"{COINGLASS_BASE}/public/v2/open_interest?symbol=BTC",
+        f"{COINGLASS_BASE}/public/v2/open_interest?symbol={cg_symbol}",
     )
 
     if (

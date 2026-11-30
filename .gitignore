@@ -93,3 +93,6 @@ desktop.ini
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Generated backtest results
+backend/*_backtest_result.json

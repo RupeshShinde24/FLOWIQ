@@ -2059,7 +2059,7 @@ body {
 }
 
 /* Gemini: side stack uses natural card heights; price chart matches that stack. */
-.ai-xerxes-dashboard {
+.ai-FLOWIQ-dashboard {
   height: 100%;
   min-height: 0;
   grid-template-rows: auto auto auto;
@@ -2069,11 +2069,11 @@ body {
   overflow: hidden;
 }
 
-.ai-xerxes-dashboard .ai-x-hero {
+.ai-FLOWIQ-dashboard .ai-x-hero {
   padding: 9px 12px;
 }
 
-.ai-xerxes-dashboard .ai-x-main-grid {
+.ai-FLOWIQ-dashboard .ai-x-main-grid {
   min-height: 0;
   height: auto;
   grid-template-columns: minmax(0, 1.9fr) minmax(270px, .85fr);
@@ -2081,7 +2081,7 @@ body {
   align-items: stretch;
 }
 
-.ai-xerxes-dashboard .ai-x-side-stack {
+.ai-FLOWIQ-dashboard .ai-x-side-stack {
   grid-template-rows: auto auto auto;
   align-content: start;
   align-items: start;
@@ -2089,12 +2089,12 @@ body {
 }
 
 
-.ai-xerxes-dashboard .ai-x-regime-card,
-.ai-xerxes-dashboard .ai-x-sentiment {
+.ai-FLOWIQ-dashboard .ai-x-regime-card,
+.ai-FLOWIQ-dashboard .ai-x-sentiment {
   padding: 8px 10px;
 }
 
-.ai-xerxes-dashboard .ai-x-regime-content {
+.ai-FLOWIQ-dashboard .ai-x-regime-content {
   display: grid;
   grid-template-columns: 116px minmax(0, 1fr);
   align-items: center;
@@ -2104,84 +2104,84 @@ body {
   min-width: 0;
 }
 
-.ai-xerxes-dashboard .ai-x-regime-ring {
+.ai-FLOWIQ-dashboard .ai-x-regime-ring {
   width: 120px;
   height: 120px;
   margin: 0 auto;
   flex-shrink: 0;
 }
 
-.ai-xerxes-dashboard .ai-x-regime-ring:before {
+.ai-FLOWIQ-dashboard .ai-x-regime-ring:before {
   inset: 6px;
 }
 
-.ai-xerxes-dashboard .ai-x-regime-ring-inner {
+.ai-FLOWIQ-dashboard .ai-x-regime-ring-inner {
   gap: 5px;
   max-width: 90px;
 }
 
-.ai-xerxes-dashboard .ai-x-regime-copy {
+.ai-FLOWIQ-dashboard .ai-x-regime-copy {
   min-width: 0;
   padding-left: 4px;
 }
 
-.ai-xerxes-dashboard .ai-x-regime-copy strong {
+.ai-FLOWIQ-dashboard .ai-x-regime-copy strong {
   display: block;
   line-height: 1.5;
   margin-bottom: 8px;
 }
 
-.ai-xerxes-dashboard .ai-x-regime-copy p {
+.ai-FLOWIQ-dashboard .ai-x-regime-copy p {
   margin: 0;
   line-height: 1.65;
 }
 
 @media (max-width: 600px) {
-  .ai-xerxes-dashboard .ai-x-regime-content {
+  .ai-FLOWIQ-dashboard .ai-x-regime-content {
     grid-template-columns: 108px minmax(0, 1fr);
     column-gap: 12px;
     padding: 8px 2px;
   }
 
-  .ai-xerxes-dashboard .ai-x-regime-copy {
+  .ai-FLOWIQ-dashboard .ai-x-regime-copy {
     padding-left: 0;
   }
 }
 
-.ai-xerxes-dashboard .ai-x-sentiment-row {
+.ai-FLOWIQ-dashboard .ai-x-sentiment-row {
   margin: 7px 0 5px;
 }
 
-.ai-xerxes-dashboard .ai-x-sentiment-track {
+.ai-FLOWIQ-dashboard .ai-x-sentiment-track {
   height: 6px;
 }
 
-.ai-xerxes-dashboard .ai-x-signals {
+.ai-FLOWIQ-dashboard .ai-x-signals {
   padding-bottom: 0;
 }
 
-.ai-xerxes-dashboard .ai-x-signal-list {
+.ai-FLOWIQ-dashboard .ai-x-signal-list {
   gap: 5px;
   padding: 6px 7px;
 }
 
-.ai-xerxes-dashboard .ai-x-signal {
+.ai-FLOWIQ-dashboard .ai-x-signal {
   padding: 6px 7px;
 }
 
-.ai-xerxes-dashboard .ai-x-price-card {
+.ai-FLOWIQ-dashboard .ai-x-price-card {
   min-height: 0;
   height: 100%;
 }
 
-.ai-xerxes-dashboard .ai-x-price-canvas {
+.ai-FLOWIQ-dashboard .ai-x-price-canvas {
   flex: 1 1 auto;
   height: auto;
   min-height: 0;
   padding: 3px 6px 6px;
 }
 
-.ai-xerxes-dashboard .ai-x-lower-grid {
+.ai-FLOWIQ-dashboard .ai-x-lower-grid {
   gap: 9px;
 }
 
@@ -2213,7 +2213,7 @@ body {
   .section-view,
   .of-terminal,
   .sq-page,
-  .ai-xerxes-dashboard {
+  .ai-FLOWIQ-dashboard {
     height: auto;
     min-height: 0;
     overflow: visible;
@@ -2252,25 +2252,25 @@ body {
     min-height: 390px;
   }
 
-  .ai-xerxes-dashboard .ai-x-main-grid {
+  .ai-FLOWIQ-dashboard .ai-x-main-grid {
     grid-template-columns: minmax(0, 1fr);
     height: auto;
   }
 
-  .ai-xerxes-dashboard .ai-x-price-card {
+  .ai-FLOWIQ-dashboard .ai-x-price-card {
     min-height: 330px;
   }
 
-  .ai-xerxes-dashboard .ai-x-price-canvas {
+  .ai-FLOWIQ-dashboard .ai-x-price-canvas {
     min-height: 280px;
   }
 
-  .ai-xerxes-dashboard .ai-x-side-stack {
+  .ai-FLOWIQ-dashboard .ai-x-side-stack {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto auto;
   }
 
-  .ai-xerxes-dashboard .ai-x-signals {
+  .ai-FLOWIQ-dashboard .ai-x-signals {
     grid-column: 1 / -1;
   }
 }
@@ -2311,7 +2311,7 @@ body {
   .section-view,
   .of-terminal,
   .sq-page,
-  .ai-xerxes-dashboard {
+  .ai-FLOWIQ-dashboard {
     height: auto;
     overflow: visible;
   }
@@ -2333,11 +2333,11 @@ body {
     min-height: 320px;
   }
 
-  .ai-xerxes-dashboard .ai-x-side-stack {
+  .ai-FLOWIQ-dashboard .ai-x-side-stack {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .ai-xerxes-dashboard .ai-x-signals {
+  .ai-FLOWIQ-dashboard .ai-x-signals {
     grid-column: auto;
   }
 
@@ -2386,7 +2386,7 @@ body {
 
 .workspace-body > .section-view,
 .workspace-body > .sq-page,
-.workspace-body > .ai-xerxes-dashboard,
+.workspace-body > .ai-FLOWIQ-dashboard,
 .workspace-body > .of-terminal {
   flex: 1 1 auto;
   width: 100%;
@@ -2477,36 +2477,36 @@ body {
 
 /* Gemini: 4.1 and 4.2 align with the lower Feed and Coverage cards.
    Both rows use the same 1.35 : 0.85 ratio. */
-.workspace-body > .ai-xerxes-dashboard {
+.workspace-body > .ai-FLOWIQ-dashboard {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto auto;
   align-content: stretch;
   min-height: 0;
 }
 
-.workspace-body > .ai-xerxes-dashboard .ai-x-main-grid,
-.workspace-body > .ai-xerxes-dashboard .ai-x-lower-grid {
+.workspace-body > .ai-FLOWIQ-dashboard .ai-x-main-grid,
+.workspace-body > .ai-FLOWIQ-dashboard .ai-x-lower-grid {
   grid-template-columns: minmax(0, 1.35fr) minmax(280px, .85fr);
   min-width: 0;
 }
 
-.workspace-body > .ai-xerxes-dashboard .ai-x-main-grid {
+.workspace-body > .ai-FLOWIQ-dashboard .ai-x-main-grid {
   height: 100%;
   min-height: 0;
   align-items: stretch;
 }
 
-.workspace-body > .ai-xerxes-dashboard .ai-x-price-card {
+.workspace-body > .ai-FLOWIQ-dashboard .ai-x-price-card {
   height: 100%;
   min-height: 0;
 }
 
-.workspace-body > .ai-xerxes-dashboard .ai-x-price-canvas {
+.workspace-body > .ai-FLOWIQ-dashboard .ai-x-price-canvas {
   flex: 1 1 auto;
   min-height: 0;
 }
 
-.workspace-body > .ai-xerxes-dashboard .ai-x-side-stack {
+.workspace-body > .ai-FLOWIQ-dashboard .ai-x-side-stack {
   height: 100%;
   min-height: 0;
   grid-template-rows: auto auto minmax(0, 1fr);
@@ -2514,7 +2514,7 @@ body {
   align-items: stretch;
 }
 
-.workspace-body > .ai-xerxes-dashboard .ai-x-lower-grid {
+.workspace-body > .ai-FLOWIQ-dashboard .ai-x-lower-grid {
   align-items: stretch;
 }
 
@@ -2527,7 +2527,7 @@ body {
 
   .workspace-body > .section-view,
   .workspace-body > .sq-page,
-  .workspace-body > .ai-xerxes-dashboard,
+  .workspace-body > .ai-FLOWIQ-dashboard,
   .workspace-body > .of-terminal {
     display: block;
     height: auto;
@@ -2556,11 +2556,11 @@ body {
     flex: initial;
   }
 
-  .workspace-body > .ai-xerxes-dashboard .ai-x-main-grid {
+  .workspace-body > .ai-FLOWIQ-dashboard .ai-x-main-grid {
     height: auto;
   }
 
-  .workspace-body > .ai-xerxes-dashboard .ai-x-side-stack {
+  .workspace-body > .ai-FLOWIQ-dashboard .ai-x-side-stack {
     height: auto;
     grid-template-rows: auto auto auto;
   }
@@ -3758,4 +3758,26 @@ body {
   .system-footer-note { flex-direction: column; gap: 3px; }
   .alerts-filter-group { width: 100%; }
   .alerts-filter-group button { flex: 1 1 auto; justify-content: center; }
+}
+
+/* Historical Research: keep the full yearly month row visible and show
+   exactly three ranked historical volume levels. */
+.historical-research-view > .hr-calendar-panel {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 148px;
+}
+
+.historical-research-view > .hr-calendar-panel .hr-calendar-scroll {
+  flex: 0 0 auto;
+  min-height: 0;
+  padding-bottom: 10px;
+}
+
+.historical-research-view > .hr-calendar-panel .hr-calendar {
+  min-height: 86px;
+}
+
+.historical-research-view > .hr-volume-panel {
+  flex: 0 0 auto;
 }

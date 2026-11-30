@@ -30,17 +30,27 @@ class Settings(BaseSettings):
     JOURNAL_DIR: Path = BASE_DIR / "Journal"
     JOURNAL_FILE: Path = JOURNAL_DIR / "Trading_Journal.xlsx"
 
-    # API Keys
+    # Binance Futures Testnet Settings
     BINANCE_API_KEY: str = ""
     BINANCE_API_SECRET: str = ""
+
+    # Binance Testnet Instruments (independent of Delta instruments)
+    BINANCE_INSTRUMENTS: list[str] = [
+        "BTCUSDT",
+        "ETHUSDT",
+    ]
 
     # MT5 Settings
     MT5_LOGIN: int = 0
     MT5_PASSWORD: str = ""
     MT5_SERVER: str = ""
 
-    # Instruments - ONLY BTCUSD
-    DELTA_INSTRUMENTS: list[str] = ["BTCUSD"]
+    # Instruments - Multi-Crypto USD Perpetual Futures
+    DELTA_INSTRUMENTS: list[str] = [
+    "BTCUSD",   # Bitcoin
+    "ETHUSD",   # Ethereum
+    "SOLUSD",   # Solana
+]
 
 settings = Settings()
 

@@ -19,6 +19,12 @@ import type {
 } from './types/terminal';
 
 const DEFAULT_INSTRUMENT = 'BTCUSD';
+
+const SUPPORTED_INSTRUMENTS = [
+  { symbol: 'BTCUSD', name: 'Bitcoin' },
+  { symbol: 'ETHUSD', name: 'Ethereum' },
+  { symbol: 'SOLUSD', name: 'Solana' },
+] as const;
 const ALERT_COOLDOWN_MS = 15_000;
 const MAX_PERSISTENT_ALERTS = 60;
 const HISTORY_LOOKBACK_DAYS = [1, 3, 7] as const;
@@ -176,7 +182,10 @@ function formatNumber(value: number | null | undefined, decimals = 2, fallback =
 }
 
 export function App() {
-  const [instrument] = useState<string>(DEFAULT_INSTRUMENT);
+  const [instrument, setInstrument] = useState<string>(DEFAULT_INSTRUMENT);
+  const selectedInstrument = SUPPORTED_INSTRUMENTS.find((item) => item.symbol === instrument) ?? SUPPORTED_INSTRUMENTS[0];
+  const instrumentBase = selectedInstrument.symbol.replace(/USD$/, '');
+  const instrumentName = selectedInstrument.name;
   const [activeSection, setActiveSection] = useState<NavSectionId>('market-overview');
   const [timeframe] = useState<ChartTimeframe>('15s');
   const [chartMode, setChartMode] = useState<ChartDisplayMode>('LINE');
@@ -216,6 +225,14 @@ export function App() {
   } = useWebSocket(instrument);
 
   useAlerts(signalData);
+
+  useEffect(() => {
+    setDerivativesHistory([]);
+    setAiReport(null);
+    setAiError(null);
+    setAiLastSyncedAt(null);
+    setHistoryProfile(null);
+  }, [instrument]);
 
   const fetchIntelligence = useCallback(async () => {
     setAiLoading(true);
@@ -718,7 +735,7 @@ export function App() {
                         key={`${trade.timestamp}-${trade.price}-${trade.quantity}-${index}`}
                         className={buy ? 'of-volume-bar buy' : 'of-volume-bar sell'}
                         style={{ height: `${height}%` }}
-                        title={`${trade.side} · ${trade.quantity.toFixed(4)} BTC @ ${trade.price.toFixed(1)}`}
+                        title={`${trade.side} · ${trade.quantity.toFixed(4)} ${instrumentBase} @ ${trade.price.toFixed(1)}`}
                       />
                     );
                   })
@@ -738,7 +755,7 @@ export function App() {
 
           <section className="panel of-panel of-dom-panel" aria-label="Depth of market ladder and volume profile">
             <div className="panel-header">
-              <span>BTCUSD · DEPTH OF MARKET</span>
+              <span>{instrument} · DEPTH OF MARKET</span>
               <span>{domData?.status ? domData.status.toUpperCase() : 'SYNCING'}</span>
             </div>
             <div className="of-dom-summary">
@@ -790,7 +807,7 @@ export function App() {
         <section className="panel of-flow-evidence" aria-label="Order flow evidence">
           <div className="panel-header">
             <span>ORDER FLOW EVIDENCE</span>
-            <span>LIVE FEED · BTCUSD</span>
+            <span>LIVE FEED · {instrument}</span>
           </div>
           <div className="of-evidence-grid">
             <div className="of-evidence-item">
@@ -839,7 +856,7 @@ export function App() {
         return `$${value.toFixed(2)}`;
       };
       const chartTabs: { id: DerivativesChartMetric; label: string }[] = [
-        { id: 'PRICE', label: 'BTC Price' },
+        { id: 'PRICE', label: `${instrumentBase} Price` },
         { id: 'FUNDING', label: 'Weighted Funding Rate' },
         { id: 'OPEN_INTEREST', label: 'Open Interest' },
         { id: 'VOLUME', label: 'Volume' },
@@ -856,19 +873,22 @@ export function App() {
         .sort((a, b) => a.price - b.price);
 
       const liquidation24h = derivativesMetrics.liquidation24hUsd;
-      const liquidationBreakdowns = [
-        { label: '1h', value: 'N/A', detail: 'Historical event total not supplied', available: false },
-        { label: '4h', value: 'N/A', detail: 'Historical event total not supplied', available: false },
-        { label: '12h', value: 'N/A', detail: 'Historical event total not supplied', available: false },
-        {
-          label: '24h',
-          value: compactUsd(liquidation24h),
-          detail: liquidation24h === null
-            ? 'Exposure estimate unavailable'
-            : 'Estimated exposure · not verified executed volume',
-          available: liquidation24h !== null,
-        },
-      ];
+      const exposureWindows = liquidationData?.estimated_exposure_windows;
+      const liquidationBreakdowns = (['1h', '4h', '12h', '24h'] as const).map((windowLabel) => {
+        const sample = exposureWindows?.[windowLabel];
+        const average = sample?.average_estimated_exposure_usd ?? null;
+        const sampleCount = sample?.sample_count ?? 0;
+        const observedSeconds = sample?.observed_span_seconds ?? 0;
+        const available = sample?.status === 'ok' && typeof average === 'number' && Number.isFinite(average);
+        return {
+          label: windowLabel,
+          value: available ? compactUsd(average) : 'Warming up',
+          detail: available
+            ? `${sampleCount.toLocaleString()} samples · ${Math.floor(observedSeconds / 60)}m observed · average model estimate`
+            : 'Collecting rolling exposure samples',
+          available,
+        };
+      });
       const liquidationFeedReady = liquidationData?.status === 'ok';
       // The current derivatives endpoint is a live snapshot, not a historical
       // candle API. Show its real value when a chart tab is selected rather
@@ -937,7 +957,7 @@ export function App() {
               <div className="section-heading-line">
                 <h2>Derivatives Intelligence</h2>
                 <span className="section-heading-dash" aria-hidden="true">—</span>
-                <span className="di-eyebrow">BITCOIN BTC DERIVATIVES DATA ANALYSIS</span>
+                <span className="di-eyebrow">{instrumentName.toUpperCase()} {instrumentBase} DERIVATIVES DATA ANALYSIS</span>
               </div>
               <p>Live positioning, leverage and perpetual-market conditions</p>
             </div>
@@ -1018,7 +1038,7 @@ export function App() {
 
             <div className="di-card di-trending-card">
               <div className="di-card-title">DATA SOURCES</div>
-              <div className="di-source-item"><span className="di-source-dot btc" />Primary BTC derivatives feed <small>{derivativesMetrics.available ? derivativesMetrics.sourceLabel : 'Waiting for derivatives snapshot'}</small></div>
+              <div className="di-source-item"><span className="di-source-dot btc" />Primary {instrumentBase} derivatives feed <small>{derivativesMetrics.available ? derivativesMetrics.sourceLabel : 'Waiting for derivatives snapshot'}</small></div>
               <div className="di-source-item"><span className="di-source-dot binance" />Binance Futures <small>{derivativesMetrics.sourceLabel.toLowerCase().includes('binance') ? 'Active primary source' : 'Not used as an independent comparison feed'}</small></div>
               <div className="di-source-item"><span className="di-source-dot bybit" />Bybit <small>Comparison feed not connected</small></div>
             </div>
@@ -1052,7 +1072,7 @@ export function App() {
             <div className="di-chart-heading">
               <div>
                 <h3>{chartTabs.find((tab) => tab.id === derivativesChartMetric)?.label}</h3>
-                <p>{chartMetricAvailable ? `BTCUSD · current mark ${typeof markPrice === 'number' ? `$${markPrice.toFixed(1)}` : 'N/A'}` : 'Historical time-series is not currently included in the connected live snapshot.'}</p>
+                <p>{chartMetricAvailable ? `${instrument} · current mark ${typeof markPrice === 'number' ? `$${markPrice.toFixed(1)}` : 'N/A'}` : 'Historical time-series is not currently included in the connected live snapshot.'}</p>
               </div>
               <span className="di-live-label">{chartMetricAvailable ? (candles.length ? 'LIVE PRICE SERIES' : 'WAITING FOR PRICE DATA') : derivativesChartMetric === 'VOLUME' ? (recentVolumeTrades.length ? 'LIVE TRADE VOLUME' : 'WAITING FOR TRADES') : derivativesChartMetric === 'LIQUIDATION' ? (observedLiquidationZones.length ? 'LIVE ESTIMATED CLUSTERS' : 'WAITING FOR CLUSTERS') : (observedMetricSeries.length > 1 ? 'LIVE OBSERVED SESSION SERIES' : 'LIVE SNAPSHOT · COLLECTING HISTORY')}</span>
             </div>
@@ -1071,14 +1091,14 @@ export function App() {
                 <div className="di-live-chart">
                   {recentVolumeTrades.length ? (
                     <>
-                      <div className="di-live-chart-summary"><span>LAST {recentVolumeTrades.length} OBSERVED TRADES</span><strong>{formatNumber(recentVolumeTrades.reduce((sum, trade) => sum + trade.quantity, 0), 4)} BTC</strong></div>
+                      <div className="di-live-chart-summary"><span>LAST {recentVolumeTrades.length} OBSERVED TRADES</span><strong>{formatNumber(recentVolumeTrades.reduce((sum, trade) => sum + trade.quantity, 0), 4)} {instrumentBase}</strong></div>
                       <svg className="di-volume-svg" viewBox="0 0 1000 230" preserveAspectRatio="none" role="img" aria-label="Volume by recent observed trade">
                         {[45, 100, 155, 210].map((y) => <line key={y} x1="0" x2="1000" y1={y} y2={y} stroke="rgba(143,163,189,.16)" strokeDasharray="4 5" />)}
                         {recentVolumeTrades.map((trade, index) => {
                           const slot = 1000 / recentVolumeTrades.length;
                           const barHeight = maxTradeQuantity > 0 ? Math.max(2, (trade.quantity / maxTradeQuantity) * 184) : 2;
                           const isBuy = /buy|bid|long/i.test(trade.side);
-                          return <rect key={`${trade.timestamp}-${index}`} x={index * slot + slot * .18} y={210 - barHeight} width={Math.max(2, slot * .62)} height={barHeight} rx="2" fill={isBuy ? '#18b889' : '#f05262'} opacity=".9"><title>{`${trade.side} · ${trade.quantity} BTC · ${trade.price}`}</title></rect>;
+                          return <rect key={`${trade.timestamp}-${index}`} x={index * slot + slot * .18} y={210 - barHeight} width={Math.max(2, slot * .62)} height={barHeight} rx="2" fill={isBuy ? '#18b889' : '#f05262'} opacity=".9"><title>{`${trade.side} · ${trade.quantity} ${instrumentBase} · ${trade.price}`}</title></rect>;
                         })}
                       </svg>
                       <div className="di-chart-legend"><span><i className="buy"/> Buy-side trades</span><span><i className="sell"/> Sell-side trades</span><small>Trade sizes from the live tape; not exchange candle volume.</small></div>
@@ -1174,6 +1194,25 @@ export function App() {
         typeof liquidationData?.estimated_liquidation_24h_usd === 'number' && Number.isFinite(liquidationData.estimated_liquidation_24h_usd)
           ? liquidationData.estimated_liquidation_24h_usd
           : null;
+      const exposureWindows = liquidationData?.estimated_exposure_windows;
+      const exposureWindowRows = (['1h', '4h', '12h', '24h'] as const).map((windowLabel) => {
+        const sample = exposureWindows?.[windowLabel];
+        const average = sample?.average_estimated_exposure_usd ?? null;
+        const latest = sample?.latest_estimated_exposure_usd ?? null;
+        const sampleCount = sample?.sample_count ?? 0;
+        const observedSeconds = sample?.observed_span_seconds ?? 0;
+        const available = sample?.status === 'ok' && typeof average === 'number' && Number.isFinite(average);
+        return {
+          label: windowLabel,
+          average,
+          latest,
+          sampleCount,
+          observedSeconds,
+          available,
+        };
+      });
+      const eventTotalsMessage = liquidationData?.liquidation_event_totals?.message
+        ?? 'Exchange-confirmed liquidation event data is not connected.';
       const zoneRows = (liquidationData?.zones ?? [])
         .filter((zone) => Number.isFinite(zone.price) && zone.price > 0)
         .map((zone, index) => {
@@ -1233,7 +1272,7 @@ export function App() {
               <div className="section-heading-line">
                 <h2>Liquidation Intelligence</h2>
                 <span className="section-heading-dash" aria-hidden="true">—</span>
-                <span className="kpi-label">BTC DERIVATIVES · LIQUIDATION MONITOR</span>
+                <span className="kpi-label">{instrumentBase} DERIVATIVES · LIQUIDATION MONITOR</span>
               </div>
               <p>Actual liquidation events, modelled leverage exposure and liquidity context</p>
             </div>
@@ -1245,7 +1284,7 @@ export function App() {
 
           <div className="liquidation-kpi-grid">
             {[
-              { label: 'Current BTC Reference', value: validMidPrice === null ? 'N/A' : `$${formatPrice(validMidPrice)}`, detail: 'Live mid / mark reference', tone: 'var(--text-main)' },
+              { label: `Current ${instrumentBase} Reference`, value: validMidPrice === null ? 'N/A' : `$${formatPrice(validMidPrice)}`, detail: 'Live mid / mark reference', tone: 'var(--text-main)' },
               { label: 'Estimated 24h Exposure', value: formatUsd(estimated24h), detail: 'Model estimate · not verified executions', tone: 'var(--text-main)' },
               { label: 'Long Exposure Zones', value: String(longZones.length), detail: 'Below-spot liquidation risk', tone: 'var(--color-sell)' },
               { label: 'Short Exposure Zones', value: String(shortZones.length), detail: 'Above-spot liquidation risk', tone: 'var(--color-buy)' },
@@ -1276,10 +1315,20 @@ export function App() {
                 <span className={liquidationReady ? 'is-live' : ''}>{liquidationReady ? 'ENGINE READY' : 'NO LIVE ESTIMATE'}</span>
               </div>
               <div className="liquidation-exposure-metrics">
-                <div><span>Estimated 24h</span><strong>{formatUsd(estimated24h)}</strong></div>
+                <div><span>Latest 24h exposure snapshot</span><strong>{formatUsd(estimated24h)}</strong></div>
                 <div><span>Total price zones</span><strong>{zoneRows.length}</strong></div>
               </div>
-              <p className="liquidation-pressure-note">1h, 4h and 12h executed liquidation totals are not present in the connected payload and are intentionally not inferred.</p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(125px,1fr))', gap: '8px', marginTop: '11px' }}>
+                {exposureWindowRows.map((item) => (
+                  <div key={item.label} style={{ minWidth: 0, padding: '10px', borderRadius: '7px', border: '1px solid var(--border-color)', background: 'rgba(3,9,17,.48)' }}>
+                    <span style={{ color: 'var(--text-muted)', fontSize: '.62rem', fontWeight: 800 }}>{item.label} AVG. EXPOSURE</span>
+                    <strong style={{ display: 'block', marginTop: '6px', color: item.available ? 'var(--text-main)' : 'var(--text-dim)', fontFamily: 'var(--font-mono)', fontSize: '.95rem' }}>{item.available ? formatUsd(item.average) : 'Warming up'}</strong>
+                    <small style={{ display: 'block', marginTop: '5px', color: 'var(--text-dim)', fontSize: '.58rem', lineHeight: 1.45 }}>{item.sampleCount.toLocaleString()} samples · {Math.floor(item.observedSeconds / 60)}m observed</small>
+                    <small style={{ display: 'block', marginTop: '3px', color: 'var(--text-dim)', fontSize: '.57rem' }}>Latest: {formatUsd(item.latest)}</small>
+                  </div>
+                ))}
+              </div>
+              <p className="liquidation-pressure-note">Rolling averages of model-generated exposure snapshots — not executed liquidation volume. Each window warms up from the time the engine starts; history is currently in memory only.</p>
             </section>
           </div>
 
@@ -1320,7 +1369,7 @@ export function App() {
               {['Time', 'Exchange', 'Side', 'Executed Price', 'Executed Size'].map((heading) => <div key={heading} style={{ color: 'var(--text-dim)', fontSize: '.62rem', fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase', padding: '0 8px' }}>{heading}</div>)}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '76px', padding: '14px', borderRadius: '7px', border: '1px dashed var(--border-color)', background: 'rgba(3,9,17,.38)', textAlign: 'center', color: 'var(--text-muted)', fontSize: '.7rem', lineHeight: 1.55 }}>
-              No exchange-confirmed liquidation event stream is connected. Estimated zones, order-book liquidity and trade bubbles are not substituted for executed liquidation records.
+              {eventTotalsMessage} Estimated zones, rolling exposure snapshots, order-book liquidity and trade bubbles are not substituted for executed liquidation records.
             </div>
           </section>
         </div>
@@ -1509,7 +1558,7 @@ export function App() {
           </section>
 
           <div className="sq-metric-grid">
-            <div className="panel sq-metric"><span>BTC MARK PRICE</span><strong>{typeof currentMidPrice === 'number' ? `$${squeezePrice(currentMidPrice)}` : 'N/A'}</strong><small>Live market reference</small></div>
+            <div className="panel sq-metric"><span>{instrumentBase} MARK PRICE</span><strong>{typeof currentMidPrice === 'number' ? `$${squeezePrice(currentMidPrice)}` : 'N/A'}</strong><small>Live market reference</small></div>
             <div className="panel sq-metric"><span>OPEN INTEREST</span><strong>{typeof oiNow === 'number' ? formatNumber(oiNow, 0) : 'N/A'}</strong><small>{typeof derivativesMetrics.oiChangePct === 'number' ? `${formatSigned(derivativesMetrics.oiChangePct, 2, '%')} change` : 'Change unavailable'}</small></div>
             <div className="panel sq-metric"><span>FUNDING RATE</span><strong className={typeof fundingNow === 'number' ? (fundingNow >= 0 ? 'positive' : 'negative') : ''}>{typeof fundingNow === 'number' ? formatSigned(fundingNow, 4, '%') : 'N/A'}</strong><small>Perpetual-market snapshot</small></div>
             <div className="panel sq-metric"><span>1M DELTA</span><strong className={typeof deltaNow === 'number' ? (deltaNow >= 0 ? 'positive' : 'negative') : ''}>{typeof deltaNow === 'number' ? formatSigned(deltaNow, 2) : 'N/A'}</strong><small>{typeof cvdNow === 'number' ? `CVD ${formatSigned(cvdNow, 2)}` : 'CVD unavailable'}</small></div>
@@ -1518,7 +1567,7 @@ export function App() {
 
           <div className="sq-chart-grid">
             <section className="panel sq-chart-panel sq-price-panel">
-              <div className="panel-header"><span>BTC PRICE &amp; MARKET STRUCTURE</span><span>LIVE CANDLES</span></div>
+              <div className="panel-header"><span>{instrumentBase} PRICE &amp; MARKET STRUCTURE</span><span>LIVE CANDLES</span></div>
               <div className="sq-price-chart">
                 <ErrorBoundary fallbackTitle="Squeeze Price Chart Error">
                   <MemoPriceChart candles={candles} timeframe={timeframe} showMarketStructure={showMarketStructure} liquidationZones={liquidationZones} liquidationMarkers={liquidationMarkers} />
@@ -1626,9 +1675,9 @@ export function App() {
       const formatScenarioConfidence = (value: number) => `${Math.max(0, Math.min(100, value))}%`;
 
       return (
-        <div className="ai-xerxes-dashboard">
+        <div className="ai-FLOWIQ-dashboard">
           <style>{`
-            .ai-xerxes-dashboard {
+            .ai-FLOWIQ-dashboard {
               display:grid;
               grid-template-columns:minmax(0,1fr);
               gap:12px;
@@ -1638,7 +1687,7 @@ export function App() {
               color:var(--text-main);
               align-content:start;
             }
-            .ai-xerxes-dashboard * { box-sizing:border-box; }
+            .ai-FLOWIQ-dashboard * { box-sizing:border-box; }
             .ai-x-card {
               min-width:0;
               overflow:hidden;
@@ -1790,15 +1839,15 @@ export function App() {
             <div>
               <div className="ai-x-brandline">
                 <span className="ai-x-pulse">∿</span>
-                <span className="ai-x-brand">XERXES</span>
-                <span className="ai-x-tagline">BTC · AI market intelligence</span>
+                <span className="ai-x-brand">FLOWIQ</span>
+                <span className="ai-x-tagline">{instrumentBase} · AI market intelligence</span>
               </div>
               <div className="ai-x-heading-line">
                 <h2 className="ai-x-hero-title">Market Intelligence Dashboard</h2>
                 <span className="section-heading-dash" aria-hidden="true">—</span>
-                <span className="ai-x-heading-descriptor">BTC · AI MARKET INTELLIGENCE</span>
+                <span className="ai-x-heading-descriptor">{instrumentBase} · AI MARKET INTELLIGENCE</span>
               </div>
-              <p className="ai-x-hero-sub">Live BTC market structure, AI regime detection, order-flow sentiment and evidence-backed scenarios</p>
+              <p className="ai-x-hero-sub">Live {instrumentName} market structure, AI regime detection, order-flow sentiment and evidence-backed scenarios</p>
             </div>
             <div className="ai-x-actions">
               <span className="ai-x-source">
@@ -1816,7 +1865,7 @@ export function App() {
           <div className="ai-x-main-grid">
             <section className="ai-x-card ai-x-price-card">
               <div className="ai-x-card-head">
-                <span>BTC PRICE &amp; MARKET STRUCTURE</span>
+                <span>{instrumentBase} PRICE &amp; MARKET STRUCTURE</span>
                 <div className="ai-x-price-meta">
                   <strong>{typeof currentMidPrice === 'number' ? `$${currentMidPrice.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}` : 'PRICE N/A'}</strong>
                   <span>LIVE MARKET</span>
@@ -1861,7 +1910,7 @@ export function App() {
               </section>
 
               <section className="ai-x-card ai-x-signals">
-                <div className="ai-x-card-head"><span>TOP BTC SIGNALS</span><span>{scenarios.length} AI SCENARIOS</span></div>
+                <div className="ai-x-card-head"><span>TOP {instrumentBase} SIGNALS</span><span>{scenarios.length} AI SCENARIOS</span></div>
                 <div className="ai-x-signal-list">
                   {scenarios.length > 0 ? scenarios.slice(0, 3).map((sc) => {
                     const color = sc.bias === 'BULLISH' ? 'var(--color-buy)' : sc.bias === 'BEARISH' ? 'var(--color-sell)' : 'var(--color-highlight)';
@@ -1880,7 +1929,7 @@ export function App() {
                       <span className="ai-x-signal-icon">…</span>
                       <div>
                         <div className="ai-x-signal-title">No active AI scenarios</div>
-                        <div className="ai-x-signal-sub">Refresh intelligence to request the latest BTC synthesis</div>
+                        <div className="ai-x-signal-sub">Refresh intelligence to request the latest {instrumentBase} synthesis</div>
                       </div>
                       <span className="ai-x-signal-badge ai-x-muted">—</span>
                     </div>
@@ -1892,7 +1941,7 @@ export function App() {
 
           <div className="ai-x-lower-grid">
             <section className="ai-x-card">
-              <div className="ai-x-card-head"><span>MARKET INTELLIGENCE FEED</span><span className="ai-x-mono">BTCUSD</span></div>
+              <div className="ai-x-card-head"><span>MARKET INTELLIGENCE FEED</span><span className="ai-x-mono">{instrument}</span></div>
               <div className="ai-x-brief">
                 <div className="ai-x-brief-body">
                   {aiLoading && !aiReport
@@ -1915,7 +1964,7 @@ export function App() {
               <div className="ai-x-coverage-track"><span style={{ width:`${telemetryCoverage}%` }} /></div>
               <div className="ai-x-coverage-grid">
                 {[
-                  ['BTC price', telemetryValues[0]],
+                  [`${instrumentBase} price`, telemetryValues[0]],
                   ['Open interest', telemetryValues[1]],
                   ['Funding rate', telemetryValues[2]],
                   ['CVD', telemetryValues[3]],
@@ -2052,7 +2101,7 @@ export function App() {
 
     if (activeSection === 'historical-analytics') {
       const levels = historyProfile?.levels ?? [];
-      const topLevels = levels.slice(0, 10);
+      const topLevels = levels.slice(0, 3);
       const maxLevelVol = topLevels.reduce((max, level) => Math.max(max, level.volume), 0);
       const totalScannedVol =
         typeof historyProfile?.total_volume === 'number'
@@ -2458,11 +2507,19 @@ export function App() {
       <header className="top-bar">
         <div className="top-bar-left">
           <div className="logo">
-            AI LIQUIDATION &amp; SHORT-SQUEEZE DETECTOR <span className="accent">BTC</span>
+            AI LIQUIDATION &amp; SHORT-SQUEEZE DETECTOR <span className="accent">{instrumentBase}</span>
           </div>
           <div className="instrument-selector">
-            <select value={instrument} disabled aria-label="Selected BTC instrument">
-              <option value="BTCUSD">BTCUSD (BTC)</option>
+            <select
+              value={instrument}
+              onChange={(event) => setInstrument(event.target.value)}
+              aria-label="Select trading instrument"
+            >
+              {SUPPORTED_INSTRUMENTS.map((item) => (
+                <option key={item.symbol} value={item.symbol}>
+                  {item.symbol} ({item.name})
+                </option>
+              ))}
             </select>
           </div>
         </div>

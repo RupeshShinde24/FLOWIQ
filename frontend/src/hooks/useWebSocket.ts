@@ -9,12 +9,30 @@ import type {
   FeedHealthStatus,
   FootprintPayload,
   HeatmapBucket,
-  LiquidationPayload,
+  LiquidationPayload as BaseLiquidationPayload,
   RawTradePayload,
   SignalHistoryItem,
   SignalPayload,
   VolumeProfilePayload,
 } from '../types/terminal';
+
+
+interface EstimatedExposureWindow {
+  status: string;
+  average_estimated_exposure_usd: number | null;
+  latest_estimated_exposure_usd: number | null;
+  sample_count: number;
+  observed_span_seconds: number;
+  basis: string;
+}
+
+export interface LiquidationPayload extends BaseLiquidationPayload {
+  estimated_exposure_windows?: Partial<Record<'1h' | '4h' | '12h' | '24h', EstimatedExposureWindow>>;
+  liquidation_event_totals?: {
+    status: string;
+    message?: string;
+  };
+}
 
 const MAX_HEATMAP_BUCKETS = 3600;
 const MAX_CANDLES = 3600;
